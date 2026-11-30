@@ -4,6 +4,16 @@ All notable changes to Octax are documented here. The format follows [Keep a Cha
 
 ---
 
+## [Unreleased]
+
+### Fixed
+- The PPO and PQN agents' convolutions (`octax/agents/`) slide over the screen's rows and
+  columns, with the stacked frames as channels. They used to slide over frames and rows, reading
+  the 64 columns as channels, and the second and third were one-dimensional (integer kernel
+  sizes). The network is larger, so training results differ from 0.1.1's.
+
+---
+
 ## [0.1.1] — 2025
 
 ### Added
