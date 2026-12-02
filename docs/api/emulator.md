@@ -19,7 +19,7 @@ Low-level access to the CHIP-8 emulator. Most users will interact with [`OctaxEn
 | `rng` | `PRNGKey` | JAX random key (consumed by `CXNN` random instruction) |
 | `memory` | `uint8[4096]` | 4 KB address space |
 | `pc` | `uint16` | Program counter — starts at `0x200` |
-| `display` | `bool[64, 32]` | Monochrome pixel buffer (width × height) |
+| `display` | `uint32[64]` | Monochrome pixel buffer, one bit a pixel: bit y of word x is the pixel at (x, y); `unpack_display` gives it as `bool[64, 32]` (width × height) |
 | `stack` | `StackState` | 16-entry subroutine return-address stack |
 | `delay_timer` | `uint8` | Counts down at 60 Hz |
 | `sound_timer` | `uint8` | Counts down at 60 Hz; triggers buzzer while > 0 |

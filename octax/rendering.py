@@ -8,7 +8,7 @@ import cv2
 
 from PIL import Image
 
-from octax import EmulatorState
+from octax import EmulatorState, unpack_display
 
 
 def chip8_display_to_rgb(
@@ -138,7 +138,7 @@ def create_video(
     """Display and/or save CHIP-8 video with optional phosphor persistence.
 
     Args:
-        state: EmulatorState with display shape (N, 64, 32)
+        state: EmulatorState with N screens, display shape (N, 64)
         filename: If provided, save video to this MP4 file
         fps: Video frame rate
         scale: Upscaling factor
@@ -148,7 +148,7 @@ def create_video(
     """
     if state is None and display is False:
         return
-    displays = np.array(state.display)
+    displays = np.array(unpack_display(state.display))
     if len(displays.shape) != 3 or displays.shape[1:] != (64, 32):
         raise ValueError(f"Expected display shape (N, 64, 32), got {displays.shape}")
 

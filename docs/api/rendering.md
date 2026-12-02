@@ -45,10 +45,10 @@ Renders multiple displays in a grid layout with transparent padding between cell
 
 ```python
 import matplotlib.pyplot as plt
-from octax import batch_render
+from octax import batch_render, unpack_display
 
-# states.display has shape (N, 64, 32) after a vectorised rollout
-grid = batch_render(states.display, scale=4, color_scheme="retro")
+# states.display has shape (N, 64) after a vectorised rollout: one bit a pixel
+grid = batch_render(unpack_display(states.display), scale=4, color_scheme="retro")
 plt.imshow(grid)
 plt.axis("off")
 plt.show()
@@ -58,7 +58,7 @@ plt.show()
 
 ```python
 octax.rendering.create_video(
-    state: EmulatorState,         # .display must have shape (N, 64, 32)
+    state: EmulatorState,         # .display must have shape (N, 64)
     filename: str | None = None,
     fps: float = 60.0,
     scale: int = 8,
