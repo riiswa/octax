@@ -19,13 +19,15 @@ from rejax.networks import DiscreteQNetwork
 class Agent(nn.Module):
     action_dim: int
     features_list: Tuple[int] = (32, 64, 64)
-    kernel_sizes: Tuple[Tuple[int, int] | int] = ((8, 4), 4, 3)
-    strides_list: Tuple[Tuple[int, int] | int] = ((4, 2), 2, 1)
+    kernel_sizes: Tuple[Tuple[int, int] | int] = ((8, 4), (4, 4), (3, 3))
+    strides_list: Tuple[Tuple[int, int] | int] = ((4, 2), (2, 2), (1, 1))
     activation: Callable[[jnp.ndarray], jnp.ndarray] = nn.relu
     hidden_layer_sizes: Tuple[int] = (256,)
 
     def setup(self) -> None:
-        layers = []
+        # Observations are (frames, height, width), and flax's Conv reads the
+        # last axis as channels: the frames go last.
+        layers = [lambda x: jnp.moveaxis(x, -3, -1)]
 
         for features, kernel_size, strides in zip(self.features_list, self.kernel_sizes, self.strides_list):
             layers.append(nn.Conv(features=features, kernel_size=kernel_size, strides=strides))

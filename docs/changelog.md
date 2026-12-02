@@ -4,6 +4,24 @@ All notable changes to Octax are documented here. The format follows [Keep a Cha
 
 ---
 
+## [Unreleased]
+
+### Changed
+- The emulator writes memory and the screen once per instruction, on the bytes and pixels the
+  instruction touches. Batched over environments with `jax.vmap`, `execute`'s `lax.switch` runs
+  every opcode's branch for every environment, and the branches that write memory (FX33, FX55)
+  or the screen (00E0, DXYN) each returned a whole new 4 KB memory or 2 KB screen. Games play
+  the same (`tests/test_same_game.py`); with 25,600 environments on an NVIDIA L40S, the
+  emulator alone steps 3.4 million times a second, against 373 thousand before.
+
+### Fixed
+- The PPO and PQN agents' convolutions (`octax/agents/`) slide over the screen's rows and
+  columns, with the stacked frames as channels. They used to slide over frames and rows, reading
+  the 64 columns as channels, and the second and third were one-dimensional (integer kernel
+  sizes). The network is larger, so training results differ from 0.1.1's.
+
+---
+
 ## [0.1.1] — 2025
 
 ### Added
