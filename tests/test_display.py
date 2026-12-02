@@ -1,7 +1,7 @@
 """Tests for display operations (DXYN)."""
 
 import pytest
-from octax import execute
+from octax import execute, unpack_display
 from conftest import setup_sprite_in_memory
 
 
@@ -25,11 +25,11 @@ class TestBasicSprites:
         state = execute(state, 0xD012)
 
         # Check pixels are drawn
-        assert state.display[10, 5] == 1  # Top-left
-        assert state.display[11, 5] == 1  # Top-right
-        assert state.display[10, 6] == 1  # Bottom-left
-        assert state.display[11, 6] == 1  # Bottom-right
-        assert state.display[12, 5] == 0  # Outside sprite
+        assert unpack_display(state.display)[10, 5] == 1  # Top-left
+        assert unpack_display(state.display)[11, 5] == 1  # Top-right
+        assert unpack_display(state.display)[10, 6] == 1  # Bottom-left
+        assert unpack_display(state.display)[11, 6] == 1  # Bottom-right
+        assert unpack_display(state.display)[12, 5] == 0  # Outside sprite
 
         # No collision should occur
         assert state.V[15] == 0
@@ -49,12 +49,12 @@ class TestBasicSprites:
 
         # Draw first time - no collision
         state = execute(state, 0xD011)  # Draw height 1
-        assert state.display[20, 10] == 1
+        assert unpack_display(state.display)[20, 10] == 1
         assert state.V[15] == 0  # No collision
 
         # Draw again at same location - should collision
         state = execute(state, 0xD011)  # Draw again
-        assert state.display[20, 10] == 0  # Pixel erased by XOR
+        assert unpack_display(state.display)[20, 10] == 0  # Pixel erased by XOR
         assert state.V[15] == 1  # Collision detected!
 
     def test_xor_behavior(self, fresh_state):
@@ -71,18 +71,18 @@ class TestBasicSprites:
 
         # Draw first time
         state = execute(state, 0xD011)
-        assert state.display[8, 15] == 1
-        assert state.display[9, 15] == 1
-        assert state.display[10, 15] == 1
-        assert state.display[11, 15] == 1
+        assert unpack_display(state.display)[8, 15] == 1
+        assert unpack_display(state.display)[9, 15] == 1
+        assert unpack_display(state.display)[10, 15] == 1
+        assert unpack_display(state.display)[11, 15] == 1
         assert state.V[15] == 0  # No collision first time
 
         # Draw second time - should erase
         state = execute(state, 0xD011)
-        assert state.display[8, 15] == 0
-        assert state.display[9, 15] == 0
-        assert state.display[10, 15] == 0
-        assert state.display[11, 15] == 0
+        assert unpack_display(state.display)[8, 15] == 0
+        assert unpack_display(state.display)[9, 15] == 0
+        assert unpack_display(state.display)[10, 15] == 0
+        assert unpack_display(state.display)[11, 15] == 0
         assert state.V[15] == 1  # Collision detected
 
 
@@ -105,10 +105,10 @@ class TestScreenBoundaries:
         state = execute(state, 0xD011)
 
         # Should only draw pixels 60-63 (4 pixels visible)
-        assert state.display[60, 0] == 1
-        assert state.display[61, 0] == 1
-        assert state.display[62, 0] == 1
-        assert state.display[63, 0] == 1
+        assert unpack_display(state.display)[60, 0] == 1
+        assert unpack_display(state.display)[61, 0] == 1
+        assert unpack_display(state.display)[62, 0] == 1
+        assert unpack_display(state.display)[63, 0] == 1
 
     def test_bottom_edge_clipping(self, fresh_state):
         """Test sprite clipping at bottom edge."""
@@ -126,8 +126,8 @@ class TestScreenBoundaries:
         state = execute(state, 0xD013)  # Draw height 3
 
         # Should only draw rows 30-31 (2 rows visible)
-        assert state.display[0, 30] == 1
-        assert state.display[0, 31] == 1
+        assert unpack_display(state.display)[0, 30] == 1
+        assert unpack_display(state.display)[0, 31] == 1
 
     def test_coordinate_wrapping(self, fresh_state):
         """Test coordinate wrapping with modulo."""
@@ -144,7 +144,7 @@ class TestScreenBoundaries:
         state = execute(state, 0xD011)
 
         # Should draw at (6, 5) due to modulo
-        assert state.display[6, 5] == 1
+        assert unpack_display(state.display)[6, 5] == 1
 
 
 class TestSpriteVariations:
@@ -166,10 +166,10 @@ class TestSpriteVariations:
         state = execute(state, 0xD013)
 
         # Check only first 3 pixels of diagonal
-        assert state.display[10, 8] == 1  # Row 0: 0x80 → bit 7
-        assert state.display[11, 9] == 1  # Row 1: 0x40 → bit 6
-        assert state.display[12, 10] == 1  # Row 2: 0x20 → bit 5
-        assert state.display[13, 11] == 0  # Row 3: not drawn (N=3)
+        assert unpack_display(state.display)[10, 8] == 1  # Row 0: 0x80 → bit 7
+        assert unpack_display(state.display)[11, 9] == 1  # Row 1: 0x40 → bit 6
+        assert unpack_display(state.display)[12, 10] == 1  # Row 2: 0x20 → bit 5
+        assert unpack_display(state.display)[13, 11] == 0  # Row 3: not drawn (N=3)
 
     def test_vf_register_preservation(self, fresh_state):
         """Test that VF is properly set/cleared."""
@@ -189,3 +189,18 @@ class TestSpriteVariations:
 
         # VF should be cleared to 0 (no collision)
         assert state.V[15] == 0
+
+
+def test_packed_screen_round_trips():
+    """unpack_display reads bit y of word x as the pixel at (x, y), and
+    pack_display undoes it, for any screen."""
+    import jax
+    import jax.numpy as jnp
+    from octax import pack_display
+
+    pixels = jax.random.bernoulli(jax.random.PRNGKey(0), 0.5, (5, 64, 32))
+    words = pack_display(pixels)
+    assert words.shape == (5, 64) and words.dtype == jnp.uint32
+    assert bool(jnp.all(unpack_display(words) == pixels))
+    one = jnp.zeros(64, jnp.uint32).at[3].set(1 << 7)
+    assert bool(unpack_display(one)[3, 7]) and int(unpack_display(one).sum()) == 1

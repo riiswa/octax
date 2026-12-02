@@ -6,7 +6,7 @@ import jax.numpy as jnp
 import jax
 import numpy as np
 
-from octax import create_state, fetch, execute, EmulatorState, PROGRAM_START
+from octax import create_state, fetch, execute, EmulatorState, PROGRAM_START, unpack_display
 from octax.rendering import chip8_display_to_rgb, create_color_scheme
 
 
@@ -193,7 +193,7 @@ class OctaxEnv:
                 - observation: Initial padded frame observation
                 - info: Dictionary with initial score
         """
-        return self.cached_reset_state.replace(rng=rng), self.pad_frame(self.cached_reset_state.display), {"score": self.cached_reset_state.current_score}
+        return self.cached_reset_state.replace(rng=rng), self.pad_frame(unpack_display(self.cached_reset_state.display)), {"score": self.cached_reset_state.current_score}
 
     @partial(jax.jit, static_argnums=0)
     def step(self, state: OctaxEnvState, action: int | jnp.ndarray):
@@ -242,7 +242,7 @@ class OctaxEnv:
             final_state
         )
 
-        observation = states.display[self.instructions_per_step - 1:: self.instructions_per_step]
+        observation = unpack_display(states.display[self.instructions_per_step - 1:: self.instructions_per_step])
 
         previous_score = final_state.previous_score
         current_score = self.score_fn(final_state) * 1.0
@@ -270,7 +270,7 @@ class OctaxEnv:
         if self.render_mode == "rgb_array":
             on_color, off_color = create_color_scheme(self.color_scheme)
             return chip8_display_to_rgb(
-                state.display,
+                unpack_display(state.display),
                 scale=self.render_scale,
                 on_color=on_color,
                 off_color=off_color,
