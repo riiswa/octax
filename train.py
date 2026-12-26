@@ -5,7 +5,7 @@ import os
 import hydra
 from omegaconf import DictConfig, OmegaConf
 
-from octax.agents import PPOOctax, PQNOctax
+from octax.agents import PPOOctax, PQNOctax, init_staggered
 from octax.environments import create_environment
 from octax.wrappers import OctaxRejaxWrapper
 from rejax.evaluate import evaluate
@@ -46,6 +46,7 @@ def main(cfg : DictConfig) -> None:
     num_seeds = cfg.pop("num_seeds", 1)
     rngs = jax.random.split(rng, num_seeds)
 
+    staggered_resets = cfg.pop("staggered_resets", False)
     agent_class = PPOOctax
     agent_name = cfg.pop("agent", None)
     if agent_name is not None:
@@ -60,7 +61,10 @@ def main(cfg : DictConfig) -> None:
     algo = agent_class(env=env, env_params=env_params, agent=agent, eval_callback=eval_callback, **cfg)
 
     start = time.time()
-    vmap_train = jax.jit(jax.vmap(algo.train))
+    train = algo.train
+    if staggered_resets:
+        train = lambda rng: algo.train(train_state=init_staggered(algo, rng))
+    vmap_train = jax.jit(jax.vmap(train))
     ts, (_, returns) = vmap_train(rngs)
     returns.block_until_ready()
     end = time.time()
