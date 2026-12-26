@@ -57,8 +57,6 @@ from octax import EmulatorState
 
 # Define rom files for each level
 rom_file = "target_shooter1.ch8"  # the other levels: see create_environment
-# Level 2: rom_file = "target_shooter_level2.ch8"
-# Level 3: rom_file = "target_shooter_level3.ch8"
 
 def score_fn(state: EmulatorState) -> float:
     """
