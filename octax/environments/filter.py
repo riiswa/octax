@@ -7,7 +7,8 @@ def score_fn(state: EmulatorState) -> float:
 
 
 def terminated_fn(state: EmulatorState) -> bool:
-    return state.V[13] == 0
+    # No lives left, or 99 points: the score stops there, so the game is won.
+    return (state.V[13] == 0) | (state.V[14] == 99)
 
 action_set = [4, 6]
 

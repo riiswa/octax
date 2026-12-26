@@ -7,7 +7,8 @@ def score_fn(state: EmulatorState) -> float:
     return state.V[7]
 
 def terminated_fn(state: EmulatorState) -> bool:
-    return state.V[6] == 0
+    # No missiles left, or no targets left: the ROM then loops forever.
+    return (state.V[6] == 0) | (state.V[5] == 0)
 
 action_set = [8]  # Shoot
 

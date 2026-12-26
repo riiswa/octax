@@ -56,9 +56,7 @@ REGISTER MAP (Consistent Across All Levels):
 from octax import EmulatorState
 
 # Define rom files for each level
-# Level 1: rom_file = "target_shooter_level1.ch8"
-# Level 2: rom_file = "target_shooter_level2.ch8"
-# Level 3: rom_file = "target_shooter_level3.ch8"
+rom_file = "target_shooter1.ch8"  # the other levels: see create_environment
 
 def score_fn(state: EmulatorState) -> float:
     """

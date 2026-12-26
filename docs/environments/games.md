@@ -172,7 +172,7 @@ This environment is part of the [Action environments](index.html#game-categories
 | **Action Space** | `Discrete(3)` |
 | **Observation Space** | `Box(False, True, (4, 32, 64), bool)` |
 | **Score Register** | `V[14]` |
-| **Termination** | `V[13] == 0` |
+| **Termination** | `V[13] == 0 or V[14] == 99` |
 
 #### Description
 
@@ -351,7 +351,7 @@ This environment is part of the [Strategy environments](index.html#game-categori
 | **Action Space** | `Discrete(2)` |
 | **Observation Space** | `Box(False, True, (4, 32, 64), bool)` |
 | **Score Register** | `V[7]` |
-| **Termination** | `V[6] == 0` |
+| **Termination** | `V[6] == 0 or V[5] == 0` |
 | **Release** | 1996 · David Winter |
 
 #### Description
@@ -528,7 +528,7 @@ This environment is part of the [Exploration environments](index.html#game-categ
 
 | | |
 |---|---|
-| **IDs** | `cavern1` … `cavern7` |
+| **IDs** | `cavern1`, `cavern2`, `cavern3`, `cavern4a`, `cavern4b`, `cavern5`, `cavern6` |
 | **Action Space** | `Discrete(5)` |
 | **Observation Space** | `Box(False, True, (4, 32, 64), bool)` |
 | **Score Register** | `V[0]` (leftward progress) |

@@ -1,8 +1,8 @@
 """Games play the same after a change to the emulator's internals.
 
 Characterization test: tests/data/same_game_<game>.npz pins how octax played
-at commit 1f87b1f (riiswa/octax#21), not a CHIP-8 specification, so it may
-hold that commit's bugs. A change meant to alter how games play re-records
+at commit 1f87b1f (riiswa/octax#21), with timers that stop at 0, not a CHIP-8
+specification, so it may hold that commit's bugs. A change meant to alter how games play re-records
 it: ``python tests/test_same_game.py``.
 """
 

@@ -25,7 +25,7 @@ state = octax.create_state()
 
 print(f"Program counter starts at: 0x{state.pc:03X}")
 print(f"Memory size: {len(state.memory)} bytes")
-print(f"Number of registers: {len(state.v_registers)}")
+print(f"Number of registers: {len(state.V)}")
 print(f"Display dimensions: {octax.unpack_display(state.display).shape}")
 ```
 
@@ -43,11 +43,8 @@ import jax.numpy as jnp
 state = octax.create_state()
 
 # Load a ROM (let's use a simple one)
-with open("roms/Pong (1 player).ch8", "rb") as f:
-    rom_data = jnp.array(list(f.read()), dtype=jnp.uint8)
-
 # Load the ROM into memory
-state = octax.load_rom(state, rom_data)
+state = octax.load_rom(state, "roms/Pong (1 player).ch8")
 
 print(f"ROM loaded! First few bytes: {state.memory[0x200:0x210]}")
 print(f"Program counter: 0x{state.pc:03X}")
@@ -71,7 +68,7 @@ def emulate_steps(state, num_steps):
         decoded = octax.decode(instruction_word)
         
         # 3. Execute: Carry out the instruction
-        state = octax.execute(state, decoded)
+        state = octax.execute(state, instruction_word)
         
         print(f"PC: 0x{state.pc:03X}, Instruction: 0x{instruction_word:04X}, "
               f"Opcode: {decoded.opcode}")
@@ -130,17 +127,17 @@ state = octax.create_state()
 
 # Simulate loading values into registers
 # In real CHIP-8, this would be done with 6XNN instructions
-state = state.replace(v_registers=state.v_registers.at[0].set(100))  # V0 = 100
-state = state.replace(v_registers=state.v_registers.at[1].set(50))   # V1 = 50
+state = state.replace(V=state.V.at[0].set(100))  # V0 = 100
+state = state.replace(V=state.V.at[1].set(50))   # V1 = 50
 
-print(f"V0: {state.v_registers[0]}, V1: {state.v_registers[1]}")
+print(f"V0: {state.V[0]}, V1: {state.V[1]}")
 
 # The index register is used for memory operations
-state = state.replace(index_register=0x300)
-print(f"Index register I: 0x{state.index_register:03X}")
+state = state.replace(I=0x300)
+print(f"Index register I: 0x{state.I:03X}")
 
 # Memory can be read directly
-print(f"Memory at I: {state.memory[state.index_register]}")
+print(f"Memory at I: {state.memory[state.I]}")
 ```
 
 ## The Display System
@@ -231,22 +228,20 @@ def step_by_step_execution(state, num_steps=10):
         print(f"Decoded - Opcode: 0x{decoded.opcode:X}, x: {decoded.x}, y: {decoded.y}, n: {decoded.n}")
         
         # Execute
-        old_registers = state.v_registers.copy()
-        state = octax.execute(state, decoded)
+        old_registers = state.V.copy()
+        state = octax.execute(state, instruction_word)
         
         # Show what changed
-        register_changes = jnp.where(old_registers != state.v_registers)[0]
+        register_changes = jnp.where(old_registers != state.V)[0]
         if len(register_changes) > 0:
             for reg in register_changes:
-                print(f"V{reg:X}: {old_registers[reg]} -> {state.v_registers[reg]}")
+                print(f"V{reg:X}: {old_registers[reg]} -> {state.V[reg]}")
     
     return state
 
 # Load a ROM and watch it execute
 state = octax.create_state()
-with open("roms/test_opcode.ch8", "rb") as f:
-    rom_data = jnp.array(list(f.read()), dtype=jnp.uint8)
-state = octax.load_rom(state, rom_data)
+state = octax.load_rom(state, "roms/test_opcode.ch8")
 
 final_state = step_by_step_execution(state, 5)
 ```

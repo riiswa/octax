@@ -4,9 +4,6 @@ import time
 import jax.numpy as jnp
 import numpy as np
 from typing import Tuple
-import cv2
-
-from PIL import Image
 
 from octax import EmulatorState, unpack_display
 
@@ -148,6 +145,8 @@ def create_video(
     """
     if state is None and display is False:
         return
+    import cv2  # only the "gui" extra installs it
+
     displays = np.array(unpack_display(state.display))
     if len(displays.shape) != 3 or displays.shape[1:] != (64, 32):
         raise ValueError(f"Expected display shape (N, 64, 32), got {displays.shape}")

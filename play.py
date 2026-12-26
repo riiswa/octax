@@ -11,6 +11,9 @@ from collections import deque
 from octax.state import create_state
 from octax import execute, fetch, load_rom, unpack_display
 
+# Compiled once: plain calls are too slow for 60 frames a second
+fetch, execute = jax.jit(fetch), jax.jit(execute)
+
 # Modern key mapping
 KEY_MAP = {
     pygame.K_1: 0x1, pygame.K_2: 0x2, pygame.K_3: 0x3, pygame.K_4: 0x4,
@@ -229,7 +232,7 @@ def run_emulator(rom_filename,modern_mode=True, scale=8, ipf=17):
                     # Only check BCD every few instructions for performance
                     if i % 5 == 0:
                         detector.detect_bcd(state, int(instruction), instruction_count)
-                    state = execute(state, int(instruction))
+                    state = execute(state, instruction)
                     instruction_count += 1
 
                 except Exception as e:

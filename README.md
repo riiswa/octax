@@ -146,12 +146,7 @@ print(f"Total reward: {total_reward}")
 
 ```python
 # Run 64 environments in parallel
-@jax.jit
-def vectorized_rollout(rng, num_envs=64):
-    rngs = jax.random.split(rng, num_envs)
-    return jax.vmap(rollout)(rngs)
-
-rewards = vectorized_rollout(rng, 64)
+rewards = jax.jit(jax.vmap(rollout))(jax.random.split(rng, 64))
 print(f"Mean reward: {jnp.mean(rewards):.2f} ± {jnp.std(rewards):.2f}")
 ```
 
