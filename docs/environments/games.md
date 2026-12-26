@@ -351,7 +351,7 @@ This environment is part of the [Strategy environments](index.html#game-categori
 | **Action Space** | `Discrete(2)` |
 | **Observation Space** | `Box(False, True, (4, 32, 64), bool)` |
 | **Score Register** | `V[7]` |
-| **Termination** | `V[6] == 0` |
+| **Termination** | `V[6] == 0 or V[5] == 0` |
 | **Release** | 1996 · David Winter |
 
 #### Description

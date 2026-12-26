@@ -25,10 +25,11 @@ def test_a_level_does_not_change_the_default_rom():
     assert create_environment("cavern")[0].rom_path == default
 
 
-def test_filter_ends_when_the_score_stops_at_99():
-    env, _ = create_environment("filter")
+@pytest.mark.parametrize("game, register, value", [("filter", 14, 99), ("missile", 5, 0)])
+def test_a_won_game_ends(game, register, value):
+    env, _ = create_environment(game)
     state, _, _ = env.reset(jax.random.PRNGKey(0))
     state, _, _, terminated, _, _ = env.step(state, 0)
     assert not terminated
-    state = state.replace(V=state.V.at[14].set(99))
+    state = state.replace(V=state.V.at[register].set(value))
     assert env.step(state, 0)[3]
