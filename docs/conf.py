@@ -10,7 +10,7 @@ sys.path.insert(0, os.path.abspath(".."))
 project = "Octax"
 copyright = "2025, Waris Radji"
 author = "Waris Radji"
-release = "0.1.1"
+release = "0.2.0"
 
 # -- General configuration ---------------------------------------------------
 extensions = [

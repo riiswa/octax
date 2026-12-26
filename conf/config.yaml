@@ -10,3 +10,6 @@ num_minibatches: 32
 learning_rate: 5e-4
 total_timesteps: 5000000
 eval_freq: 131072
+
+# Start each environment's clock at a random point of the time limit, so that they do not all reset together
+staggered_resets: false

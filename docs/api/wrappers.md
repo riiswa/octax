@@ -2,7 +2,7 @@
 
 ## Gymnax Wrapper
 
-`OctaxGymnaxWrapper` makes any `OctaxEnv` compatible with the [Gymnax](https://github.com/RobertTLange/gymnax) interface, enabling drop-in use with Gymnax-compatible algorithms such as those in [rejax](https://github.com/keraJLi/rejax).
+`OctaxGymnaxWrapper` makes any `OctaxEnv` compatible with the [Gymnax](https://github.com/RobertTLange/gymnax) interface (1.1 or later). For rejax, see [below](#rejax-wrapper).
 
 ```{eval-rst}
 .. automodule:: octax.wrappers
@@ -29,11 +29,10 @@ obs, state = gymnax_env.reset(rng, env_params)
 for _ in range(100):
     rng, rng_act, rng_step = jax.random.split(rng, 3)
     action = gymnax_env.action_space(env_params).sample(rng_act)
-    obs, state, reward, done, info = gymnax_env.step(
+    # A finished episode is reset automatically
+    obs, state, reward, terminated, truncated, info = gymnax_env.step(
         rng_step, state, action, env_params
     )
-    if done:
-        obs, state = gymnax_env.reset(rng, env_params)
 ```
 
 ### Observation layout
@@ -57,17 +56,21 @@ Pass a custom instance to `gymnax_env.step` / `gymnax_env.reset` to override the
 | Action | `gymnax.environments.spaces.Discrete(n)` | `n = env.num_actions` |
 | Observation | `gymnax.environments.spaces.Box(0, 1, (frame_skip, 32, 64))` | Float32 |
 
+## Rejax wrapper
+
+`OctaxRejaxWrapper` is the same environment for [rejax](https://github.com/keraJLi/rejax), whose algorithms expect `step` to return `(obs, state, reward, done, info)`. Use it with the PPO and PQN agents.
+
 ### Vectorised training with rejax
 
 ```python
 from octax.agents import PPOOctax
 from octax.environments import create_environment
-from octax.wrappers import OctaxGymnaxWrapper
+from octax.wrappers import OctaxRejaxWrapper
 from rejax.evaluate import evaluate
 import jax
 
 env, _ = create_environment("brix")
-gymnax_env = OctaxGymnaxWrapper(env)
+gymnax_env = OctaxRejaxWrapper(env)
 env_params = gymnax_env.default_params
 
 agent = PPOOctax.create_agent({}, gymnax_env, env_params)

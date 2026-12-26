@@ -1,3 +1,4 @@
+from functools import partial
 from typing import Tuple, Dict, Any
 import jax
 import jax.numpy as jnp
@@ -40,12 +41,11 @@ class OctaxGymnaxWrapper(Environment[OctaxEnvState, OctaxEnvParams]):
             action: int,
             params: OctaxEnvParams,
     ) -> Tuple[jax.Array, OctaxEnvState, jax.Array, jax.Array, Dict[Any, Any]]:
-        """Execute one environment step."""
-        next_state, obs, reward, terminated, truncated, info = self._octax_env.step(state, action)
+        """Execute one environment step. Gymnax applies the time limit itself,
+        from params.max_steps_in_episode."""
+        next_state, obs, reward, terminated, _, info = self._octax_env.step(state, action)
 
-        done = terminated | truncated
-
-        return obs.transpose(0, 2, 1), next_state, reward, done, info
+        return obs.transpose(0, 2, 1), next_state, reward, terminated, info
 
     def reset_env(
             self,
@@ -82,3 +82,14 @@ class OctaxGymnaxWrapper(Environment[OctaxEnvState, OctaxEnvParams]):
             shape=(frame_skip, height, width),
             dtype=jnp.float32
         )
+
+
+class OctaxRejaxWrapper(OctaxGymnaxWrapper):
+    """OctaxGymnaxWrapper for rejax, whose algorithms (0.1.3) expect step() to
+    return a single ``done``, as gymnax did before 1.0."""
+
+    @partial(jax.jit, static_argnames=("self",))
+    def step(self, key, state, action, params=None):
+        """Step, and reset if the episode ended: (obs, state, reward, done, info)."""
+        obs, state, reward, terminated, truncated, info = super().step(key, state, action, params)
+        return obs, state, reward, terminated | truncated, info
