@@ -230,9 +230,10 @@ class OctaxEnv:
                 sound_timer=jnp.zeros((), jnp.uint8),
             )
         else:
+            # The timers are unsigned: 0 - 1 would be 255.
             final_state: OctaxEnvState = final_state.replace(
-                delay_timer=jnp.maximum(final_state.delay_timer - 1, 0),
-                sound_timer=jnp.maximum(final_state.sound_timer - 1, 0),
+                delay_timer=final_state.delay_timer - (final_state.delay_timer > 0),
+                sound_timer=final_state.sound_timer - (final_state.sound_timer > 0),
             )
 
         final_state = jax.lax.cond(
