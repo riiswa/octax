@@ -46,6 +46,7 @@ def main(cfg : DictConfig) -> None:
     num_seeds = cfg.pop("num_seeds", 1)
     rngs = jax.random.split(rng, num_seeds)
 
+    agent_class = PPOOctax
     agent_name = cfg.pop("agent", None)
     if agent_name is not None:
         if agent_name == "PPO":
@@ -55,8 +56,8 @@ def main(cfg : DictConfig) -> None:
         else:
             raise ValueError(f"Unknown agent name: {agent_name}")
 
-    agent = PPOOctax.create_agent(cfg, env, env_params)
-    algo = PPOOctax(env=env, env_params=env_params, agent=agent, eval_callback=eval_callback, **cfg)
+    agent = agent_class.create_agent(cfg, env, env_params)
+    algo = agent_class(env=env, env_params=env_params, agent=agent, eval_callback=eval_callback, **cfg)
 
     start = time.time()
     vmap_train = jax.jit(jax.vmap(algo.train))
