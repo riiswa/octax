@@ -13,11 +13,6 @@ def no_op(state: EmulatorState, instruction: DecodedInstruction) -> EmulatorStat
     return state
 
 
-def execute_clear_screen(state: EmulatorState, instruction: DecodedInstruction) -> EmulatorState:
-    """00E0 - Clear display."""
-    return state.replace(display=jnp.empty_like(state.display))
-
-
 def execute_return(state: EmulatorState, instruction: DecodedInstruction) -> EmulatorState:
     """00EE - Return from subroutine."""
     stack, address = pop(state.stack)
@@ -25,15 +20,5 @@ def execute_return(state: EmulatorState, instruction: DecodedInstruction) -> Emu
 
 
 def execute_system_instruction(state: EmulatorState, instruction: DecodedInstruction) -> EmulatorState:
-    """Dispatch system instructions."""
-    return jax.lax.cond(
-        0x00E0 == instruction.raw,
-        execute_clear_screen,
-        lambda state, instruction: jax.lax.cond(
-            0x00EE == instruction.raw,
-            execute_return,
-            no_op,
-            state, instruction
-        ),
-        state, instruction
-    )
+    """Dispatch system instructions (00E0 is in write_screen)."""
+    return jax.lax.cond(0x00EE == instruction.raw, execute_return, no_op, state, instruction)
