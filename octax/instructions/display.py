@@ -11,16 +11,17 @@ SPRITE_ROWS, SPRITE_COLUMNS = 15, 8
 def draw_sprite(display, memory, address, vx, vy, n):
     """DXYN's drawing: XOR the N-row sprite stored at ``address`` onto the
     screen at (VX, VY), clipped at the screen's edges, touching only the
-    sprite's 8 x 15 pixels. Returns the new screen and whether a lit pixel
-    was turned off (VF)."""
-    rows = jnp.arange(SPRITE_ROWS)[:, None]
-    columns = jnp.arange(SPRITE_COLUMNS)[None, :]
+    sprite's 8 columns. Returns the new screen and whether a lit pixel was
+    turned off (VF)."""
+    rows, columns = jnp.arange(SPRITE_ROWS), jnp.arange(SPRITE_COLUMNS)
+    sprite = jnp.where(rows < n, memory[address + rows], 0).astype(jnp.uint32)
+    # Each column's pixels as a screen word, bit r for row r, then moved down to
+    # VY: the rows past the bottom edge are shifted out.
+    pixels = (sprite >> (7 - columns)[:, None]) & 1
+    words = jnp.sum(pixels << rows, axis=1, dtype=jnp.uint32) << (vy % SCREEN_HEIGHT)
     x = vx % SCREEN_WIDTH + columns
-    y = vy % SCREEN_HEIGHT + rows
-    sprite = ((memory[address + rows] >> (7 - columns)) & 1).astype(jnp.bool_)
-    sprite = sprite & (rows < n) & (x < SCREEN_WIDTH) & (y < SCREEN_HEIGHT)
-    under = display.at[x, y].get(mode="fill", fill_value=False)
-    return display.at[x, y].set(under ^ sprite, mode="drop"), jnp.any(under & sprite)
+    under = display.at[x].get(mode="fill", fill_value=0)
+    return display.at[x].set(under ^ words, mode="drop"), jnp.any(under & words)
 
 
 def write_screen(state: EmulatorState, before: EmulatorState, instruction: DecodedInstruction) -> EmulatorState:

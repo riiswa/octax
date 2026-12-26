@@ -13,6 +13,7 @@ import jax.numpy as jnp
 import numpy as np
 import pytest
 
+from octax import unpack_display
 from octax.environments import create_environment
 
 DATA = pathlib.Path(__file__).parent / "data"
@@ -45,7 +46,7 @@ def play(name: str) -> dict:
     state, (frames, rewards, dones) = jax.jit(lambda s, k: jax.lax.scan(step, s, k))(state, keys)
     return {
         "frames": frames, "rewards": rewards, "dones": dones,
-        "memory": state.memory, "screen": state.display, "V": state.V, "I": state.I, "pc": state.pc,
+        "memory": state.memory, "screen": unpack_display(state.display), "V": state.V, "I": state.I, "pc": state.pc,
         "stack": state.stack.data, "stack_pointer": state.stack.pointer,
         "delay_timer": state.delay_timer, "sound_timer": state.sound_timer,
     }

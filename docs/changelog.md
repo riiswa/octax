@@ -13,6 +13,13 @@ All notable changes to Octax are documented here. The format follows [Keep a Cha
   or the screen (00E0, DXYN) each returned a whole new 4 KB memory or 2 KB screen. Games play
   the same (`tests/test_same_game.py`); with 25,600 environments on an NVIDIA L40S, the
   emulator alone steps 3.4 million times a second, against 373 thousand before.
+- **Breaking:** `EmulatorState.display` holds the screen one bit a pixel, as 64 `uint32` words
+  (bit y of word x is the pixel at (x, y)), instead of `(64, 32)` booleans. `unpack_display`
+  gives the old array and `pack_display` the reverse. Observations, `render` and `create_video`
+  unpack it themselves; code that reads `state.display` directly, `batch_render`'s callers
+  included, unpacks it with `unpack_display`. Clearing the screen, computed for every
+  environment at every instruction, now moves 256 bytes instead of 2 KB: with 25,600
+  environments the emulator alone steps 8.5 million times a second on an L40S.
 
 ### Fixed
 - The PPO and PQN agents' convolutions (`octax/agents/`) slide over the screen's rows and

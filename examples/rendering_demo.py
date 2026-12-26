@@ -8,6 +8,7 @@ during training or evaluation.
 import jax
 import jax.numpy as jnp
 import matplotlib.pyplot as plt
+from octax import unpack_display
 from octax.environments import create_environment, print_metadata
 
 
@@ -128,7 +129,7 @@ def batch_rendering_demo():
             if terminated or truncated:
                 break
 
-        displays.append(state.display)
+        displays.append(unpack_display(state.display))
 
     # Stack displays for batch rendering
     displays_array = jnp.stack(displays)

@@ -6,7 +6,7 @@ from octax import execute
 
 def test_execute_clear_screen(fresh_state):
     """Test 00E0 - Clear display."""
-    state = fresh_state.replace(display=fresh_state.display.at[0, 0].set(1))
+    state = fresh_state.replace(display=fresh_state.display.at[0].set(1))
 
     state = execute(state, 0x00E0)
 
