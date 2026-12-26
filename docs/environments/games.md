@@ -172,7 +172,7 @@ This environment is part of the [Action environments](index.html#game-categories
 | **Action Space** | `Discrete(3)` |
 | **Observation Space** | `Box(False, True, (4, 32, 64), bool)` |
 | **Score Register** | `V[14]` |
-| **Termination** | `V[13] == 0` |
+| **Termination** | `V[13] == 0 or V[14] == 99` |
 
 #### Description
 

@@ -2,6 +2,7 @@
 
 import pathlib
 
+import jax
 import pytest
 
 import octax.environments
@@ -22,3 +23,12 @@ def test_a_level_does_not_change_the_default_rom():
     default = create_environment("cavern")[0].rom_path
     create_environment("cavern3")
     assert create_environment("cavern")[0].rom_path == default
+
+
+def test_filter_ends_when_the_score_stops_at_99():
+    env, _ = create_environment("filter")
+    state, _, _ = env.reset(jax.random.PRNGKey(0))
+    state, _, _, terminated, _, _ = env.step(state, 0)
+    assert not terminated
+    state = state.replace(V=state.V.at[14].set(99))
+    assert env.step(state, 0)[3]
