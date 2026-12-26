@@ -39,10 +39,10 @@ ENVS = [
     "cavern1",
     "cavern2",
     "cavern3",
-    "cavern4",
+    "cavern4a",
+    "cavern4b",
     "cavern5",
     "cavern6",
-    "cavern7",
     # Space Flight levels (1-10)
     "space_flight1",
     "space_flight2",

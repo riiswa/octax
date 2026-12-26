@@ -19,7 +19,7 @@ Key Changes:
 
 from octax import EmulatorState
 
-# Defined in __init__: rom_file = "cavern1.ch8"
+rom_file = "cavern1.ch8"  # cavern2, cavern3, cavern4a...: see create_environment
 
 def score_fn(state: EmulatorState) -> float:
     return state.V[0]

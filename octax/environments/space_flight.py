@@ -17,6 +17,8 @@ Goal: Navigate from left to right avoiding asteroids in single attempt
 
 from octax import EmulatorState
 
+rom_file = "space_flight1.ch8"  # the other levels: see create_environment
+
 
 def score_fn(state: EmulatorState) -> float:
     return state.V[0]

@@ -528,7 +528,7 @@ This environment is part of the [Exploration environments](index.html#game-categ
 
 | | |
 |---|---|
-| **IDs** | `cavern1` … `cavern7` |
+| **IDs** | `cavern1`, `cavern2`, `cavern3`, `cavern4a`, `cavern4b`, `cavern5`, `cavern6` |
 | **Action Space** | `Discrete(5)` |
 | **Observation Space** | `Box(False, True, (4, 32, 64), bool)` |
 | **Score Register** | `V[0]` (leftward progress) |

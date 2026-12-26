@@ -42,20 +42,13 @@ def create_environment(
         **kwargs,
 ):
     env_id = env_id.replace('-', '_')
-    match = re.match(r'^(.*?)(\d+)$', env_id)
-    if match:
-        rom_file = env_id + ".ch8"
-        env_id = match.group(1)
-        have_level = True
-    else:
-        have_level = False
-    module: EnvDef = importlib.import_module(f"octax.environments.{env_id}")
-    if have_level:
-        module.__setattr__("rom_file", rom_file)
+    match = re.match(r'^(.*?)\d+[a-z]?$', env_id)  # a level: cavern3, cavern4a
+    module: EnvDef = importlib.import_module(f"octax.environments.{match.group(1) if match else env_id}")
+    rom_file = f"{env_id}.ch8" if match else module.rom_file
 
     return (
         OctaxEnv(
-            rom_path=os.path.join(get_rom_path(module.rom_file)),
+            rom_path=os.path.join(get_rom_path(rom_file)),
             score_fn=getattr(module, "score_fn", lambda _: 0),
             terminated_fn=getattr(module, "terminated_fn", lambda _: False),
             action_set=getattr(module, "action_set", None),
