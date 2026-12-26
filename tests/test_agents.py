@@ -8,12 +8,13 @@ pytest.importorskip("rejax")
 
 from octax.agents import PPOOctax, PQNOctax  # noqa: E402
 from octax.environments import create_environment  # noqa: E402
-from octax.wrappers import OctaxGymnaxWrapper  # noqa: E402
+from octax.wrappers import OctaxGymnaxWrapper, OctaxRejaxWrapper  # noqa: E402
+from rejax.evaluate import evaluate  # noqa: E402
 
 
 def convolution_kernel_shapes(agent_class):
     """The shapes of the agent's convolution kernels, in order."""
-    env = OctaxGymnaxWrapper(create_environment("brix")[0])
+    env = OctaxRejaxWrapper(create_environment("brix")[0])
     params = env.default_params
     agent = agent_class.create_agent({}, env, params)
     obs = jnp.zeros((1, *env.observation_space(params).shape))
@@ -36,3 +37,32 @@ def test_convolutions_slide_over_the_screen_with_frames_as_channels(agent_class)
         (4, 4, 32, 64),
         (3, 3, 64, 64),
     ]
+
+
+@pytest.mark.parametrize("agent_class", [PPOOctax, PQNOctax])
+def test_agents_train_and_evaluate(agent_class):
+    """One training iteration and rejax's evaluation, on the installed gymnax."""
+    env = OctaxRejaxWrapper(create_environment("brix")[0])
+    params = env.default_params
+    algo = agent_class(
+        env=env, env_params=params, agent=agent_class.create_agent({}, env, params),
+        eval_callback=lambda algo, ts, rng: evaluate(algo.make_act(ts), rng, env, params, 2, 5),
+        num_envs=2, num_steps=4, num_minibatches=2, num_epochs=1, total_timesteps=8, eval_freq=8,
+    )
+    _, (lengths, returns) = jax.jit(algo.train)(jax.random.PRNGKey(0))
+    assert lengths.shape == returns.shape == (2, 2)
+    assert (lengths == 5).all()
+
+
+def test_gymnax_wrapper_truncates_and_resets():
+    """gymnax applies the time limit: truncated, not terminated, then a new episode."""
+    env = OctaxGymnaxWrapper(create_environment("brix")[0])
+    params = env.default_params.replace(max_steps_in_episode=2)
+    key = jax.random.PRNGKey(0)
+    _, state = env.reset(key, params)
+    ends = []
+    for _ in range(2):
+        _, state, _, terminated, truncated, _ = env.step(key, state, 0, params)
+        ends.append((bool(terminated), bool(truncated)))
+    assert ends == [(False, False), (False, True)]
+    assert int(state.time) == 0

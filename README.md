@@ -161,14 +161,14 @@ env, metadata = create_environment("brix")
 gymnax_env = OctaxGymnaxWrapper(env)
 env_params = gymnax_env.default_params
 
-# Use with any Gymnax-compatible algorithm
+# Use with any Gymnax-compatible algorithm (with rejax, use OctaxRejaxWrapper instead)
 rng = jax.random.PRNGKey(0)
 obs, state = gymnax_env.reset(rng, env_params)
 
 for _ in range(100):
     rng, rng_action, rng_step = jax.random.split(rng, 3)
     action = gymnax_env.action_space(env_params).sample(rng_action)
-    obs, state, reward, done, info = gymnax_env.step(
+    obs, state, reward, terminated, truncated, info = gymnax_env.step(
         rng_step, state, action, env_params
     )
 ```

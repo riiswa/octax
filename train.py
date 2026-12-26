@@ -7,7 +7,7 @@ from omegaconf import DictConfig, OmegaConf
 
 from octax.agents import PPOOctax, PQNOctax
 from octax.environments import create_environment
-from octax.wrappers import OctaxGymnaxWrapper
+from octax.wrappers import OctaxRejaxWrapper
 from rejax.evaluate import evaluate
 
 import jax
@@ -21,7 +21,7 @@ def main(cfg : DictConfig) -> None:
     env_name = cfg.pop("env", None)
 
     env, metadata = create_environment(env_name)
-    env = OctaxGymnaxWrapper(env)
+    env = OctaxRejaxWrapper(env)
     env_params = env.default_params
 
     job_id = str(time.strftime("%Y%m%d_%H%M%S") + "_" + "__".join(

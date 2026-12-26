@@ -1,18 +1,11 @@
 # Core dependencies
-jax~=0.6.1
-jaxlib~=0.6.1
-numpy~=2.2.6
+jax>=0.6.2
+jaxlib>=0.6.2
+numpy>=2.0
+flax>=0.10.7
 
 # GUI and visualization
-pygame~=2.6.0
-opencv-python~=4.11.0.86
-matplotlib~=3.10.3
-pillow~=11.2.1
-
-# JAX ecosystem
-flax~=0.10.6
-optax~=0.2.4
-distrax~=0.1.5
-pytest~=8.4.0
-chex~=0.1.89
-
+pygame>=2.6.0
+opencv-python>=4.11.0.86
+matplotlib>=3.10.3
+pillow>=11.2.1
