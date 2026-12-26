@@ -26,7 +26,7 @@ state = octax.create_state()
 print(f"Program counter starts at: 0x{state.pc:03X}")
 print(f"Memory size: {len(state.memory)} bytes")
 print(f"Number of registers: {len(state.v_registers)}")
-print(f"Display dimensions: {state.display.shape}")
+print(f"Display dimensions: {octax.unpack_display(state.display).shape}")
 ```
 
 This design uses immutable state updates. Executing an instruction creates a new state rather than modifying the existing one, making it compatible with JAX's functional programming model.
@@ -150,14 +150,16 @@ One of the most interesting aspects of CHIP-8 is its display system. Instead of 
 ```python
 # Let's understand the display
 state = octax.create_state()
-print(f"Display shape: {state.display.shape}")
-print(f"Display is all zeros initially: {jnp.all(state.display == 0)}")
+pixels = octax.unpack_display(state.display)
+print(f"Display shape: {pixels.shape}")
+print(f"Display is all zeros initially: {not pixels.any()}")
 
 # Drawing is done with XOR - this means drawing the same sprite twice erases it
 # This was used for simple animation and collision detection
 
-# The display buffer is just a 2D array of 0s and 1s
-print(f"Display type: {state.display.dtype}")
+# The state stores the screen one bit per pixel: bit y of word x is the pixel (x, y).
+# unpack_display turns it into a 2D array of booleans.
+print(f"Stored as: {state.display.shape} {state.display.dtype}")
 ```
 
 The XOR drawing system enables sprite animation (draw, move, erase, redraw) and collision detection (XOR turning a pixel off indicates collision).

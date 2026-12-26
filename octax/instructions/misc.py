@@ -53,35 +53,13 @@ def execute_font_character(state: EmulatorState, instruction: DecodedInstruction
     return state.replace(I=jnp.astype(font_address, jnp.uint16))
 
 
-def execute_bcd_conversion(state: EmulatorState, instruction: DecodedInstruction) -> EmulatorState:
-    """FX33 - Store BCD representation of VX at I, I+1, I+2."""
-    value = state.V[instruction.x]
-
-    # Vectorized BCD conversion
-    digits = jnp.array([
-        value // 100,
-        (value // 10) % 10,
-        value % 10
-    ], dtype=jnp.uint8)
-
-    # Single vectorized memory update
-    indices = jnp.arange(3) + state.I
-    new_memory = state.memory.at[indices].set(digits)
-    return state.replace(memory=new_memory)
-
-
 def execute_store_registers(state: EmulatorState, instruction: DecodedInstruction) -> EmulatorState:
-    """FX55 - Store V0 through VX in memory starting at I."""
-    register_mask = jnp.arange(16) <= instruction.x
-    base_indices = state.I + jnp.arange(16)
-    current_memory_values = state.memory[base_indices]
-    new_memory_values = jnp.where(register_mask, state.V, current_memory_values)
-    new_memory = state.memory.at[base_indices].set(new_memory_values)
+    """FX55 - Store V0 through VX in memory starting at I (stored by write_memory).
 
+    Legacy mode also moves I past them."""
     if state.modern_mode:
-        return state.replace(memory=new_memory)
-    else:
-        return state.replace(memory=new_memory, I=state.I + instruction.x + 1)
+        return state
+    return state.replace(I=state.I + instruction.x + 1)
 
 
 def execute_load_registers(state: EmulatorState, instruction: DecodedInstruction) -> EmulatorState:
@@ -131,7 +109,7 @@ def execute_misc_instruction(state: EmulatorState, instruction: DecodedInstructi
             execute_set_sound_timer,
             execute_add_to_index,
             execute_font_character,
-            execute_bcd_conversion,
+            no_op,  # FX33: write_memory
             execute_store_registers,
             execute_load_registers,
             no_op,

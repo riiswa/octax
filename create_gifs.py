@@ -8,6 +8,7 @@ import os
 import jax
 import jax.numpy as jnp
 from PIL import Image
+from octax import unpack_display
 from octax.environments import create_environment
 from octax.rendering import chip8_display_to_rgb, create_color_scheme
 
@@ -83,7 +84,7 @@ def collect_frames(env, rng, n_frames):
 
         if i % FRAME_SKIP == 0:
             frame = chip8_display_to_rgb(
-                state.display,
+                unpack_display(state.display),
                 scale=SCALE,
                 on_color=on_color,
                 off_color=off_color,

@@ -9,7 +9,7 @@ import time
 import numpy as np
 from collections import deque
 from octax.state import create_state
-from octax import execute, fetch, load_rom
+from octax import execute, fetch, load_rom, unpack_display
 
 # Modern key mapping
 KEY_MAP = {
@@ -248,9 +248,10 @@ def run_emulator(rom_filename,modern_mode=True, scale=8, ipf=17):
 
         # Render
         screen.fill((0, 0, 0))
+        pixels = np.asarray(unpack_display(state.display))
         for y in range(32):
             for x in range(64):
-                if state.display[x, y]:
+                if pixels[x, y]:
                     rect = pygame.Rect(x * scale, y * scale, scale, scale)
                     pygame.draw.rect(screen, (0, 255, 0), rect)
 
