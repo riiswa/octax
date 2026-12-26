@@ -1,4 +1,4 @@
-name: Build & Publish (macOS)
+name: Build & Test (macOS)
 
 on:
   push:
@@ -90,30 +90,3 @@ jobs:
 
       - name: Run tests
         run: pytest tests/
-
-  # ---------------------------------------------------------------------------
-  # Publish – only on tag push, after all tests pass
-  # ---------------------------------------------------------------------------
-  publish:
-    name: Upload release to PyPI
-    if: startsWith(github.ref, 'refs/tags/v')
-    needs: test
-    runs-on: ubuntu-latest
-
-    environment:
-      name: pypi
-      url: https://pypi.org/p/octax
-
-    permissions:
-      id-token: write   # REQUIRED for Trusted Publishing (OIDC)
-      contents: read
-
-    steps:
-      - name: Download dist artifacts
-        uses: actions/download-artifact@v4
-        with:
-          name: dist-macos-macos-15-py3.12
-          path: dist/
-
-      - name: Publish package to PyPI
-        uses: pypa/gh-action-pypi-publish@release/v1
