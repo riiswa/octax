@@ -4,6 +4,7 @@ from typing import Tuple
 import chex
 import jax
 import optax
+from jax.custom_batching import sequential_vmap
 from flax import struct
 from flax.training.train_state import TrainState
 import jax.numpy as jnp
@@ -99,7 +100,12 @@ class PQNOctax(OnPolicyMixin, EpsilonGreedyMixin, Algorithm):
     def train_iteration(self, ts):
         epsilon = self.epsilon_schedule(ts.global_step)
         ts, trajectories = self.collect_trajectories(ts, epsilon)
+        # Under vmap over seeds, learn one seed after another: on GPU, the gradients of
+        # convolutions are much slower under vmap than in a loop.
+        return sequential_vmap(type(self).learn)(self, ts, trajectories)
 
+    def learn(self, ts, trajectories):
+        """Update the networks on the trajectories of one iteration."""
         max_last_q = self.agent.apply(ts.agent_ts.params, ts.last_obs).max(axis=1)
         max_last_q = jnp.where(ts.last_done, 0, max_last_q)
         targets = self.calculate_targets(trajectories, max_last_q)

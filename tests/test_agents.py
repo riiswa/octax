@@ -66,3 +66,20 @@ def test_gymnax_wrapper_truncates_and_resets():
         ends.append((bool(terminated), bool(truncated)))
     assert ends == [(False, False), (False, True)]
     assert int(state.time) == 0
+
+
+@pytest.mark.parametrize("agent_class", [PPOOctax, PQNOctax])
+def test_seeds_under_vmap_learn_as_they_do_alone(agent_class):
+    env = OctaxRejaxWrapper(create_environment("brix")[0])
+    params = env.default_params
+    algo = agent_class(
+        env=env, env_params=params, agent=agent_class.create_agent({}, env, params),
+        eval_callback=lambda *_: None,
+        num_envs=2, num_steps=4, num_minibatches=1, num_epochs=1, total_timesteps=8, eval_freq=8,
+    )
+    states = jax.vmap(algo.init_state)(jax.random.split(jax.random.PRNGKey(0), 2))
+    together = jax.jit(jax.vmap(algo.train_iteration))(states).agent_ts.params
+    for i in range(2):
+        alone = jax.jit(algo.train_iteration)(jax.tree.map(lambda x: x[i], states)).agent_ts.params
+        for x, y in zip(jax.tree.leaves(together), jax.tree.leaves(alone)):
+            assert jnp.allclose(x[i], y, atol=1e-4)

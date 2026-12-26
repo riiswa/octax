@@ -4,6 +4,7 @@ from typing import Tuple
 import chex
 import jax
 import optax
+from jax.custom_batching import sequential_vmap
 from flax import struct
 from flax.training.train_state import TrainState
 import jax.numpy as jnp
@@ -100,7 +101,12 @@ class PPOOctax(OnPolicyMixin, Algorithm):
 
     def train_iteration(self, ts):
         ts, trajectories = self.collect_trajectories(ts)
+        # Under vmap over seeds, learn one seed after another: on GPU, the gradients of
+        # convolutions are much slower under vmap than in a loop.
+        return sequential_vmap(type(self).learn)(self, ts, trajectories)
 
+    def learn(self, ts, trajectories):
+        """Update the networks on the trajectories of one iteration."""
         last_val = self.agent.apply(
             ts.agent_ts.params, ts.last_obs, method="call_critic"
         )
