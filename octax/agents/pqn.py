@@ -20,9 +20,9 @@ class Agent(nn.Module):
     action_dim: int
     features_list: Tuple[int] = (32, 64, 64)
     kernel_sizes: Tuple[Tuple[int, int] | int] = ((8, 4), (4, 4), (3, 3))
-    strides_list: Tuple[Tuple[int, int] | int] = ((4, 2), (2, 2), (1, 1))
+    strides_list: Tuple[Tuple[int, int] | int] = ((4, 2), (2, 2), (2, 2))
     activation: Callable[[jnp.ndarray], jnp.ndarray] = nn.relu
-    hidden_layer_sizes: Tuple[int] = (256,)
+    hidden_layer_sizes: Tuple[int] = (128,)
 
     def setup(self) -> None:
         # Observations are (frames, height, width), and flax's Conv reads the
